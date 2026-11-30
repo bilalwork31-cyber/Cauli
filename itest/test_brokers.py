@@ -6,6 +6,7 @@ otherwise:
 
     CAULI_TEST_AMQP_URL=amqp://guest:guest@127.0.0.1:5672/
     CAULI_TEST_SQS_ENDPOINT=http://127.0.0.1:9324   (ElasticMQ or LocalStack)
+    CAULI_TEST_SQS_ENDPOINT=aws AWS_REGION=ap-southeast-2   (real SQS, AWS credential chain)
 
 The reconnect test closes RabbitMQ's connections with `rabbitmqctl`, which
 needs the broker's own account. CAULI_TEST_RABBITMQCTL names the command
@@ -37,7 +38,9 @@ SQS_ENDPOINT = os.environ.get("CAULI_TEST_SQS_ENDPOINT")
 # Short, so a killed worker's SQS messages come back within a test's patience.
 VISIBILITY_TIMEOUT_S = 4
 
-SQS_ENV = {
+REAL_SQS = SQS_ENDPOINT == "aws"
+SQS_URL = f"sqs://{os.environ['AWS_REGION']}" if REAL_SQS else "sqs://us-east-1"
+SQS_ENV = {} if REAL_SQS else {
     "AWS_ENDPOINT_URL_SQS": SQS_ENDPOINT or "",
     "AWS_ACCESS_KEY_ID": "test",
     "AWS_SECRET_ACCESS_KEY": "test",
@@ -65,7 +68,7 @@ class Stack:
 
     def __init__(self, kind):
         self.kind = kind
-        self.url = AMQP_URL if kind == "amqp" else "sqs://us-east-1"
+        self.url = AMQP_URL if kind == "amqp" else SQS_URL
         self.queue = f"it{uuid.uuid4().hex[:10]}"
         self.redis = redis_lib.Redis(port=PORT)
         self.worker = None
