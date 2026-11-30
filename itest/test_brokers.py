@@ -40,12 +40,16 @@ VISIBILITY_TIMEOUT_S = 4
 
 REAL_SQS = SQS_ENDPOINT == "aws"
 SQS_URL = f"sqs://{os.environ['AWS_REGION']}" if REAL_SQS else "sqs://us-east-1"
-SQS_ENV = {} if REAL_SQS else {
-    "AWS_ENDPOINT_URL_SQS": SQS_ENDPOINT or "",
-    "AWS_ACCESS_KEY_ID": "test",
-    "AWS_SECRET_ACCESS_KEY": "test",
-    "AWS_EC2_METADATA_DISABLED": "true",
-}
+SQS_ENV = (
+    {}
+    if REAL_SQS
+    else {
+        "AWS_ENDPOINT_URL_SQS": SQS_ENDPOINT or "",
+        "AWS_ACCESS_KEY_ID": "test",
+        "AWS_SECRET_ACCESS_KEY": "test",
+        "AWS_EC2_METADATA_DISABLED": "true",
+    }
+)
 
 BROKERS = [
     pytest.param(
