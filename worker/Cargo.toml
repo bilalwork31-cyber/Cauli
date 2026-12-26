@@ -53,9 +53,9 @@ gethostname = "1"
 # RabbitMQ (PROTOCOL.md section 14), on the same ring TLS as redis.
 lapin = { version = "4", default-features = false, features = ["tokio", "rustls--ring", "rustls-native-certs"] }
 libc = "0.2"
-mimalloc = { version = "0.1", default-features = false }
-pyo3 = { version = "0.26", features = ["auto-initialize"] }
-rand = "0.9"
+mimalloc = { version = "3.7", default-features = false }
+pyo3 = { version = "0.30", features = ["auto-initialize"] }
+rand = "0.10"
 ring = "0.17"
 # tokio-rustls-comp: without a TLS feature, rediss:// URLs fail to parse and
 # every TLS only managed Redis is unreachable. rustls avoids an OpenSSL build
@@ -84,7 +84,7 @@ codegen-units = 1
 
 [dev-dependencies]
 libc = "0.2"
-mimalloc = { version = "0.1", default-features = false }
+mimalloc = { version = "3.7", default-features = false }
 # connection-manager: tests/redis_response_timeout.rs uses ConnectionManager.
 redis = { version = "1.8", features = ["tokio-comp", "connection-manager"] }
 serde_json = { version = "1", features = ["arbitrary_precision"] }
